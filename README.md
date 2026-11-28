@@ -1,45 +1,31 @@
 # GalleryCam
 
-GalleryCam adalah aplikasi Android yang dirancang untuk membantu pengguna mengambil, mengelola, dan meninjau foto secara sederhana dalam satu aplikasi.
+GalleryCam adalah aplikasi Android native untuk mengambil foto dan melihat gambar yang tersimpan di perangkat.
 
-## Dukungan perangkat
+## Fitur saat ini
 
-- Android 10 (API 29) dan versi yang lebih baru
-- Dukungan khusus dan pengujian prioritas untuk Android 15 (API 35)
-- Dukungan format kamera modern dengan `CAMERA` dan MediaStore
+- Pratinjau kamera belakang dan pengambilan foto melalui CameraX.
+- Foto disimpan sebagai JPEG di `Pictures/GalleryCam` menggunakan MediaStore.
+- Galeri foto terbaru, pratinjau foto, serta berbagi melalui aplikasi lain.
+- Permintaan izin kamera dan akses gambar mengikuti versi Android.
+- Antarmuka Kotlin + Jetpack Compose + Material 3.
 
-## Rencana fitur
+## Persyaratan
 
-- Pengambilan foto menggunakan CameraX
-- Tampilan galeri berbasis MediaStore
-- Pratinjau foto sebelum disimpan
-- Filter foto berdasarkan tanggal atau album
-- Fitur hapus, bagikan, dan favorit
-- Izin kamera dan penyimpanan yang sesuai Android 10–15
-- Tampilan modern dengan Material 3
+- Android Studio dengan JDK 17.
+- Android Gradle Plugin 8.7.3 dan Gradle 8.9 atau lebih baru.
+- `minSdk 29` (Android 10), `compileSdk 35`, dan `targetSdk 35`.
 
-## Teknologi
+Buka repository ini di Android Studio, biarkan Gradle melakukan sinkronisasi, lalu jalankan konfigurasi `app` pada emulator/perangkat. Emulator harus menyediakan kamera virtual untuk menguji pratinjau.
 
-- Android Studio
-- Kotlin
-- Jetpack Compose
-- CameraX
-- Jetpack Navigation
-- Coil atau Glide untuk pemuatan gambar
+## Izin dan privasi
 
-## Pengembangan
+Izin kamera hanya digunakan untuk mengambil foto. Akses gambar diminta saat tab Galeri dibuka; pada Android 14+ pengguna dapat memberikan akses ke foto pilihan saja. Aplikasi menggunakan MediaStore dan tidak meminta izin akses penyimpanan luas.
+
+## Build dari terminal
 
 ```bash
-git clone https://github.com/satrioo6661-arch/GaleryCam.git
-cd GaleryCam
+gradle assembleDebug
 ```
 
-Buka folder proyek dengan Android Studio, sinkronkan Gradle, lalu jalankan aplikasi pada emulator atau perangkat fisik dengan Android 10 atau lebih baru.
-
-## Izin
-
-Aplikasi akan meminta izin `CAMERA`. Untuk Android 10 ke atas, penyimpanan foto dikelola melalui MediaStore agar tidak memerlukan izin penyimpanan yang tidak diperlukan.
-
-## Lisensi
-
-Lisensi proyek belum ditentukan.
+Jika Android SDK belum terdeteksi, atur `ANDROID_HOME` atau konfigurasi lokasi SDK melalui Android Studio.
