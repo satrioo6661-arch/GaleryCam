@@ -23,8 +23,12 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+  run: |
+    echo "y" | sdkmanager --sdk_root="$ANDROID_HOME" \
+      "platform-tools" \
+      "platforms;android-35" \
+      "build-tools;35.0.0"
 
       - name: Accept Android SDK licenses
         run: yes | sdkmanager --licenses
