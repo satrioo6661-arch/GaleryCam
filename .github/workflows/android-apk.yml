@@ -1,4 +1,4 @@
-name: Android APK
+name: Build GalleryCam APK
 
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -27,19 +27,51 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Find Android SDK manager
+        id: android-sdk
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$SDK_ROOT" ]]; then
+            echo "ANDROID_HOME atau ANDROID_SDK_ROOT belum tersedia."
+            exit 1
+          fi
 
-      - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          if [[ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]]; then
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          else
+            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          fi
+
+          if [[ -z "$SDKMANAGER" || ! -x "$SDKMANAGER" ]]; then
+            echo "sdkmanager tidak ditemukan di $SDK_ROOT"
+            exit 1
+          fi
+
+          echo "root=$SDK_ROOT" >> "$GITHUB_OUTPUT"
+          echo "manager=$SDKMANAGER" >> "$GITHUB_OUTPUT"
 
       - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses
+        shell: bash
+        run: |
+          set +o pipefail
+          yes | "${{ steps.android-sdk.outputs.manager }}" \
+            --sdk_root="${{ steps.android-sdk.outputs.root }}" \
+            --licenses
+
+      - name: Install Android SDK packages
+        run: |
+          "${{ steps.android-sdk.outputs.manager }}" \
+            --sdk_root="${{ steps.android-sdk.outputs.root }}" \
+            --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
 
-      - name: Upload debug APK
+      - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
           name: GalleryCam-debug
